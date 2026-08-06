@@ -1,0 +1,8 @@
+{
+  "name": "Rising Stars Football League",
+  "description": "Official website for the Rising Stars Football League (RSFL). Where Future Champions Rise.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

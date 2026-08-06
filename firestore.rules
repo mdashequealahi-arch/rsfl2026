@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function getUserRole() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) 
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role 
+        : null;
+    }
+    
+    function isAdmin() {
+      return request.auth != null && getUserRole() == 'admin';
+    }
+
+    match /users/{userId} {
+      allow read: if isAdmin() || request.auth.uid == userId;
+      allow create: if isAdmin() || request.auth.uid == userId;
+      allow update: if isAdmin() || (request.auth.uid == userId && (request.resource.data.role == resource.data.role || !('role' in request.resource.data)));
+      allow delete: if isAdmin();
+    }
+    
+    match /settings/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /tournaments/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /teams/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /players/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /fixtures/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /matches/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /gallery/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /albums/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /auditLogs/{document} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if false; // immutable
+    }
+
+    match /registrations/{document} {
+      allow read: if isAdmin() || request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow update, delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
